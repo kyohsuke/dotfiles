@@ -43,6 +43,8 @@
 # anyenv
 !/.config/anyenv
 /.config/anyenv/*
+!/.config/anyenv/default-gemfile
+!/.config/anyenv/default-npm-packages
 !/.config/anyenv/default-gems
 !/.config/anyenv/default-packages
 !/.config/anyenv/requirements.txt

@@ -1,9 +1,9 @@
 git+https://github.com/kyohsuke/ffpb
 --with-executables-from ansible-core,ansible-lint ansible
 argcomplete
-plamo-translate
 yamllint
 --with yt-dlp-ejs,websockets,yt-dlp-rajiko yt-dlp
+pynvim
 pgcli
 flake8
 streamlink

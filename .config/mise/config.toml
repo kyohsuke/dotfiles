@@ -1,21 +1,5 @@
-
-[tools]
-awscli = { version = "latest", symlink_bins = "true" }
-deno = "latest"
-difftastic = "latest"
-direnv = "latest"
-gh = "latest"
-ghq = "latest"
-go = "1"
-node = "26"
-perl = "latest"
-python = "3"
-ruby = "latest"
-usage = { version = "latest", workflow = "publish-cli.yml" }
-uv = "latest"
-
-
 [settings]
+self_update = { auto = true }
 cache_prune_age = '7d'
 env_shell_expand = true
 idiomatic_version_file_enable_tools = ["node"]
@@ -25,10 +9,35 @@ go_set_gobin = false
 
 # ruby
 ruby.compile = true
-ruby.default_packages_file = "$HOME/.config/anyenv/default-gems"
-
-# node
-node.default_packages_file = "$HOME/.config/anyenv/default-packages"
 
 # python
 python.compile = true
+
+
+[tools]
+awscli = { version = "latest", symlink_bins = "true" }
+deno = "latest"
+difftastic = "latest"
+direnv = "latest"
+gh = "latest"
+ghq = "latest"
+go = "1"
+perl = "latest"
+usage = { version = "latest", workflow = "publish-cli.yml" }
+uv = "latest"
+
+python = { version = "3", postinstall = '''
+mise run uv-tool-all
+''' }
+
+ruby = { version = "latest", postinstall = '''
+if [ -f "$HOME/.config/anyenv/default-gems" ]; then
+  gem install --no-lock -g "$HOME/.config/anyenv/default-gemfile"
+fi
+''' }
+
+node = { version = "26", postinstall = '''
+if [ -f "$HOME/.config/anyenv/default-npm-packages" ]; then
+  xargs npm install -g < "$HOME/.config/anyenv/default-npm-packages"
+fi
+''' }
