@@ -25,6 +25,7 @@ go = "1"
 perl = "latest"
 usage = { version = "latest", workflow = "publish-cli.yml" }
 uv = "latest"
+devcontainer-cli = "latest"
 
 python = { version = "3", postinstall = '''
 mise run uv-tool-all
