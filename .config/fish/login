@@ -157,16 +157,30 @@ command -q localstack
 and _evalcache localstack completion fish
 # }}}
 
-# {{{ Transient
-if type -q __transient_execute
-    functions --copy fish_prompt transient_prompt_func
-    function transient_rprompt_func
-        date +%T
-    end
-    function fish_right_prompt
-        date +%T
-    end
+# {{{ Transient Left Timer
+# Enable transient prompt
+set -g fish_transient_prompt 1
+
+# Load the original fish_prompt
+fish_prompt >/dev/null
+
+# Preserve the original prompt function
+if not functions -q __original_fish_prompt
+    functions --copy fish_prompt __original_fish_prompt
+end
+
+# Wrap the original fish_prompt
+function fish_prompt
+    # Display current time
+    printf '%s ' (string join '' -- \
+        (set_color brblack) \
+        (date '+%H:%M:%S') \
+        (set_color normal))
+
+    # Display the original coffeeandcode prompt
+    __original_fish_prompt $argv
 end
 # }}}
+
 test -f "$XDG_DATA_HOME/fish/login"
 and source "$XDG_DATA_HOME/fish/login"
