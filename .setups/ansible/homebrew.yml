@@ -24,7 +24,7 @@
       - "git-hooks-go"
       - "libsodium"
       - "libyaml"
-      - "p7zip"
+      - "sevenzip"
       - "peco"
       - "pstree"
       - "rustup"
