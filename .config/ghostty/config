@@ -40,7 +40,7 @@ working-directory = home
 window-inherit-working-directory = true
 
 # Shell Integration
-shell-integration-features = no-cursor,sudo,title,ssh-env
+shell-integration-features = no-cursor,sudo,title,no-ssh-env,no-ssh-terminfo
 
 # Quick Terminal
 quick-terminal-position = "top"
