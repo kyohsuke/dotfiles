@@ -2,8 +2,6 @@
 -- vim: foldmethod=marker
 
 -- Neovide specific
-vim.g.neovide_padding_left = 8
-vim.g.neovide_padding_right = 8
 vim.g.neovide_hide_mouse_when_typing = true
 vim.g.neovide_remember_window_size = false
 vim.g.neovide_opacity = 0.9
