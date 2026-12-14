@@ -1,12 +1,14 @@
 [tasks.encrypt]
 description = "Encrypt file with public key"
+quiet = true
 usage = """
-arg "<file>"
+arg "<src>" help="Encrypt target file"
 """
 run = """
 #!/usr/bin/env fish
-set -l fileName "{{ usage.file }}"
+
+set -l fileName "$usage_src"
 set -l destName "$fileName.enc"
 
-openssl enc -aes256 -pbkdf2 -md sha-256 -in "$fileName" -out "$destName"
+openssl enc -aes256 -pbkdf2 -md sha256 -in "$fileName" -out "$destName"
 """

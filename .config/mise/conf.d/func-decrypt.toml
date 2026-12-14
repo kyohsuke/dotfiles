@@ -1,17 +1,20 @@
 [tasks.decrypt]
 description = "Decrypt file with public key"
+quiet = true
 usage = '''
 complete "src" run="find . -maxdepth 1 -name '*.enc' -exec basename {} +"
 arg "<src>" help="Encrypted source file"
-arg "[dst]" default="" help="Decripted to"
+arg "[dst]" default="" help="Decrypted output file"
 '''
 run = """
 #!/usr/bin/env fish
-set -l fileName "{{ usage.src }}"
-set -l destName (string trim --chars=.enc "$fileName")
-if test "''" != "{{ usage.dst }}"
-  set destName "{{ usage.dst }}"
+
+set -l fileName "$usage_src"
+set -l destName (string replace -r '[.]enc$' '' -- "$fileName")
+
+if test -n "$usage_dst"
+    set destName "$usage_dst"
 end
 
-openssl enc -d -aes256 -pbkdf2 -md sha-256 -in "$fileName" -out "$destName"
+openssl enc -d -aes256 -pbkdf2 -md sha256 -in "$fileName" -out "$destName"
 """
