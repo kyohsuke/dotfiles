@@ -26,6 +26,7 @@
 !/.config/neovide/config.toml
 
 # sbin
+!/sbin
 !/sbin/*
 
 # pgcli
