@@ -9,7 +9,8 @@
 	untrackedcache = true
 	fsmonitor = true
 [core]
-	editor = "gvim --nofork"
+	# editor = "$HOME/.git/config/editor"
+	# editor = "gvim --nofork"
 	compression = 9
 	quotepath = false
 [rerere]

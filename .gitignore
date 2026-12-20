@@ -169,6 +169,7 @@
 !/.config/git/config
 !/.config/git/attributes
 !/.config/git/ignore
+!/.config/git/editor
 
 # pry
 !/.config/pry
