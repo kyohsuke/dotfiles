@@ -1,20 +1,112 @@
-#!/usr/bin/env sh
+#!/bin/bash
 
-NEOVIDE_BIN="/Applications/Neovide.app/Contents/MacOS/neovide"
+set -o errexit
+set -o nounset
+set -o pipefail
 
-RETURN_APP=""
-case "$TERM_PROGRAM" in
-  Apple_Terminal)
-    RETURN_APP="Terminal"
-    ;;
-  *)
-    RETURN_APP="Ghostty"
-    ;;
-esac
+readonly NEOVIDE_BIN='/Applications/Neovide.app/Contents/MacOS/neovide'
 
-if [ -f "$NEOVIDE_BIN" ]; then
-  exec "$NEOVIDE_BIN" --reuse-instance --new-window ${1:+"$@"} -- --cmd "autocmd VimLeave * :!open -a $RETURN_APP"
-else
-  echo "[Error] neovide not found. Use brew install --cask neovide"
-  exit 1
-fi
+check_neovide() {
+  if [[ ! -f "${NEOVIDE_BIN}" || ! -x "${NEOVIDE_BIN}" ]]; then
+    printf '%s\n' \
+      '[Error] Neovide is missing or not executable.' \
+      'Install it with: brew install --cask neovide' >&2
+    return 1
+  fi
+}
+
+get_return_app() {
+  case "${TERM_PROGRAM:-}" in
+    Apple_Terminal) printf '%s\n' 'Terminal' ;;
+    *) printf '%s\n' 'Ghostty' ;;
+  esac
+}
+
+build_startup_command() {
+  local marker="$1"
+  local timestamp="$2"
+  local return_app="$3"
+  local lua_marker
+  local startup_lua
+
+  lua_marker="${marker//\\/\\\\}"
+  lua_marker="${lua_marker//\"/\\\"}"
+
+  startup_lua=$(cat <<'LUA'
+local uv = vim.uv or vim.loop;
+local marker = "__VIDE_MARKER__";
+local timestamp = __VIDE_TIMESTAMP__;
+local age = os.time() - timestamp
+if age >= 0 and age <= 300 then
+  local claim = marker .. ".claimed-" .. vim.fn.getpid();
+  local claimed, err, code = uv.fs_rename(marker, claim)
+  if claimed then
+    uv.fs_rmdir(claim);
+    vim.g.vide_launch_source = "vide";
+    vim.api.nvim_create_autocmd(
+      "VimLeave",
+      {
+        once = true,
+        desc = "Return focus to the terminal that launched vide",
+        callback = function()
+          local job_id = vim.fn.jobstart(
+            {
+              "/bin/sh",
+              "-c",
+              "sleep 0.4; exec /usr/bin/open -a \"$1\"",
+              "vide",
+              "__VIDE_RETURN_APP__",
+            },
+            {
+              detach = true,
+              stdin = "null",
+            }
+          );
+          if job_id <= 0 then
+            vim.api.nvim_err_writeln(
+              "vide: failed to start focus command: " .. job_id
+            )
+          end
+        end,
+      }
+    )
+  elseif code ~= "ENOENT" then
+    vim.api.nvim_err_writeln(
+      "vide: failed to claim marker: " .. tostring(err)
+    )
+  end
+end
+LUA
+)
+
+  startup_lua="${startup_lua//__VIDE_MARKER__/${lua_marker}}"
+  startup_lua="${startup_lua//__VIDE_TIMESTAMP__/${timestamp}}"
+  startup_lua="${startup_lua//__VIDE_RETURN_APP__/${return_app}}"
+  startup_lua="${startup_lua//$'\n'/ }"
+  printf 'lua %s\n' "${startup_lua}"
+}
+
+main() {
+  local return_app
+  local marker
+  local timestamp
+  local startup_command
+
+  check_neovide
+
+  return_app="$(get_return_app)"
+  umask 077
+  marker="$(mktemp -d "${TMPDIR:-/tmp}/vide.XXXXXXXXXX")"
+  timestamp="$(date +%s)"
+  startup_command="$(build_startup_command \
+    "${marker}" "${timestamp}" "${return_app}")"
+
+  exec "${NEOVIDE_BIN}" \
+    --reuse-instance \
+    --new-window \
+    "$@" \
+    -- \
+    --cmd "${startup_command}"
+}
+
+main "$@"

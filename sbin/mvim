@@ -13,6 +13,14 @@
 # or by un-commenting and editing the following line:
 # VIM_APP_DIR=/Applications
 
+readonly SCRIPT_DIR="$(dirname $0)"
+readonly VIDE="$SCRIPT_DIR/vide"
+
+if [[ -x "${VIDE}" ]]; then
+  vide ${1:+"$@"}
+  exit $?
+fi
+
 if [ -z "$VIM_APP_DIR" ]
 then
   myDir="$(dirname "$0")"
