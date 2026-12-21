@@ -5,6 +5,7 @@
 vim.g.neovide_hide_mouse_when_typing = true
 vim.g.neovide_remember_window_size = false
 vim.g.neovide_opacity = 0.9
+vim.g.neovide_cursor_animation_length = 0
 
 -- Fonts
 vim.opt.guifont     = 'Cica:h14'
