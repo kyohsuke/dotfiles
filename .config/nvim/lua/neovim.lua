@@ -48,6 +48,9 @@ vim.api.nvim_create_autocmd('InsertLeave', {
 })
 
 
+-- パディングを入れて macOS Tahoe での角丸を対策する
+vim.g.neovide_padding_bottom = 16
+
 -- Neovimでクリップボードとヤンクを共有
 vim.opt.clipboard = "unnamedplus"
 
